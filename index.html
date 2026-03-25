@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HARKI PHONE - ULTIMATE POS</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root { --bg: #000; --card: #0a0a0a; --gold: #d4af37; }
+        body { background: var(--bg); color: white; font-family: sans-serif; padding: 10px; margin: 0; display: flex; flex-direction: column; align-items: center; }
+
+        .led-box {
+            position: relative; padding: 3px; border-radius: 20px;
+            background: linear-gradient(90deg, #ff0000, #ffea00, #00ff00, #00ffff, #0026ff, #ff00ff, #ff0000);
+            background-size: 400% 400%; animation: move-led 4s linear infinite;
+            margin-bottom: 15px; width: 100%; max-width: 450px;
+        }
+        @keyframes move-led { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+
+        .inner-content { background: var(--card); border-radius: 17px; padding: 15px; text-align: center; }
+
+        .rgb-text {
+            font-size: 36px; font-family: monospace; font-weight: bold;
+            background: linear-gradient(to right, #ff0000, #ffea00, #00ff00, #00ffff, #0026ff, #ff00ff, #ff0000);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-size: 400% 400%; animation: move-led 3s linear infinite;
+            display: block; margin-top: 5px;
+        }
+
+        .section-title { color: var(--gold); font-size: 15px; margin-bottom: 12px; font-weight: bold; border-bottom: 1px solid #222; padding-bottom: 5px; text-align: right; }
+        select, input { width: 100%; padding: 12px; margin: 8px 0; border-radius: 10px; border: 1px solid #333; background: #000; color: white; text-align: right; box-sizing: border-box; font-size: 15px; }
+        button { width: 100%; padding: 14px; border-radius: 10px; border: none; font-weight: bold; cursor: pointer; margin-top: 5px; transition: 0.2s; }
+        
+        .btn-gold { background: var(--gold); color: black; }
+        .btn-blue { background: #3498db; color: white; }
+        .btn-purple { background: #8e44ad; color: white; }
+        .btn-green { background: #1db954; color: white; }
+        .btn-red { background: transparent; border: 1px solid #ff4444; color: #ff4444; }
+
+        .item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #1a1a1a; font-size: 14px; align-items: center; }
+        .total { color: #00ff00; font-size: 22px; font-weight: bold; text-align: center; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="led-box">
+        <div class="inner-content">
+            <h1>HARKI PHONE</h1>
+            <div id="clock" class="rgb-text">00:00:00</div>
+        </div>
+    </div>
+
+    <div class="led-box">
+        <div class="inner-content">
+            <div class="section-title">🛠️ پارچە و چاککردنەوە</div>
+            <select id="h-name">
+                <option>گۆڕینی شاشە</option>
+                <option>گۆڕینی پاتری</option>
+                <option>شوێن شەحن (Base)</option>
+                <option>کامێرا (پێش/پاش)</option>
+                <option>سماعە و مایک</option>
+                <option>پشتی مۆبایل (Back Glass)</option>
+                <option>چاککردنی بۆرد</option>
+            </select>
+            <input type="number" id="h-price" placeholder="نرخ بە دینار">
+            <button class="btn-gold" onclick="addItem('h')">تۆمارکردن ✅</button>
+            <div id="h-list" style="text-align:right;"></div>
+            <div id="h-total" class="total">0 IQD</div>
+        </div>
+    </div>
+
+    <div class="led-box">
+        <div class="inner-content">
+            <div class="section-title">💻 سۆفتوێر و ئەکاونت</div>
+            <select id="s-name">
+                <option>فۆرمات و سیستم</option>
+                <option>iCloud / Apple ID</option>
+                <option>بایپاس (Bypass)</option>
+                <option>چارەسەری FRP</option>
+                <option>دروستکردنی جیمەیڵ</option>
+            </select>
+            <input type="number" id="s-price" placeholder="نرخ بە دینار">
+            <button class="btn-blue" onclick="addItem('s')">تۆمارکردنی سۆفت 💻</button>
+            <div id="s-list" style="text-align:right;"></div>
+            <div id="s-total" class="total">0 IQD</div>
+        </div>
+    </div>
+
+    <div class="led-box">
+        <div class="inner-content">
+            <div class="section-title">🎧 ئیکسسوارات و کاتژمێر</div>
+            <select id="a-name">
+                <option>شەحن و کێبڵ</option>
+                <option>بەرگی مۆبایل (Cover)</option>
+                <option>درع (Protector)</option>
+                <option>Airpods / Headset</option>
+                <option>Smart Watch</option>
+            </select>
+            <input type="number" id="a-price" placeholder="نرخ بە دینار">
+            <button class="btn-purple" onclick="addItem('a')">تۆمارکردنی ئیکسسوار 🎧</button>
+            <div id="a-list" style="text-align:right;"></div>
+            <div id="a-total" class="total">0 IQD</div>
+        </div>
+    </div>
+
+    <div class="led-box">
+        <div class="inner-content">
+            <div class="section-title">⚡ کارەبا و کارتەکان</div>
+            <select id="e-name">
+                <option>وەسڵی کارەبا</option>
+                <option>کارتی ئاسیا/کۆڕەک</option>
+                <option>UC PUBG / یووسی</option>
+                <option>Fastlink / Newroz</option>
+            </select>
+            <input type="number" id="e-price" placeholder="نرخ">
+            <button class="btn-green" onclick="addItem('e')">تۆمارکردن ⚡</button>
+            <div id="e-list" style="text-align:right;"></div>
+            <div id="e-total" class="total">0 IQD</div>
+        </div>
+    </div>
+
+    <div style="width: 100%; max-width: 450px; margin-bottom: 40px;">
+        <button class="btn-green" style="font-size: 18px; padding: 20px;" onclick="generatePDF()">داگرتنی ڕاپۆرتی ڕۆژ 📄</button>
+        <button onclick="clearAll()" style="background:none; color:#555; border:none; cursor:pointer; width:100%; margin-top:15px;">سفرکردنەوەی هەموو لیستەکان 🗑️</button>
+    </div>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString('en-GB');
+        }
+        setInterval(updateClock, 1000); updateClock();
+
+        const keys = { h: 'h_hard', s: 'h_soft', a: 'h_acc', e: 'h_etc' };
+
+        function addItem(t) {
+            let n = document.getElementById(t+'-name').value;
+            let p = document.getElementById(t+'-price').value;
+            if(!p) return;
+            let d = JSON.parse(localStorage.getItem(keys[t]) || "[]");
+            d.push({ n, p: parseInt(p), t: new Date().toLocaleTimeString() });
+            localStorage.setItem(keys[t], JSON.stringify(d));
+            document.getElementById(t+'-price').value = "";
+            render();
+        }
+
+        function render() {
+            Object.keys(keys).forEach(t => {
+                let d = JSON.parse(localStorage.getItem(keys[t]) || "[]");
+                let l = document.getElementById(t+'-list');
+                let totD = document.getElementById(t+'-total');
+                let tot = 0; l.innerHTML = "";
+                d.forEach((item, i) => {
+                    tot += item.p;
+                    l.innerHTML += `<div class="item"><span style="color:#ff4444;cursor:pointer;" onclick="del('${t}',${i})">🗑️</span><span>${item.p.toLocaleString()}</span><span>${item.n}</span></div>`;
+                });
+                totD.innerText = tot.toLocaleString() + " IQD";
+            });
+        }
+
+        function del(t, i) {
+            let d = JSON.parse(localStorage.getItem(keys[t]));
+            d.splice(i, 1);
+            localStorage.setItem(keys[t], JSON.stringify(d));
+            render();
+        }
+
+        function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.text("HARKI PHONE - REPORT " + new Date().toLocaleDateString(), 10, 10);
+            let y = 20;
+            Object.keys(keys).forEach(t => {
+                let d = JSON.parse(localStorage.getItem(keys[t]) || "[]");
+                d.forEach(item => {
+                    doc.text(`${item.n} : ${item.p.toLocaleString()} IQD`, 10, y);
+                    y += 10;
+                });
+            });
+            doc.save("Daily_Report.pdf");
+        }
+
+        function clearAll() { if(confirm("هەمووی ڕەش بکرێتەوە؟")) { Object.values(keys).forEach(k => localStorage.removeItem(k)); render(); } }
+        window.onload = render;
+    </script>
+</body>
+</html>
